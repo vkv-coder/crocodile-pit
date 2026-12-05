@@ -347,7 +347,9 @@ async function loadScores(){
     sb.from('cp_round_teams').select('*').eq('room_id',room.id),
     sb.from('cp_taps').select('round_no,team_id,number,is_foul,rule').eq('room_id',room.id)
   ]);
+  if(rt.error||tp.error){ console.error('loadScores failed', rt.error||tp.error); return false; }
   results=rt.data||[]; taps=tp.data||[];
+  return true;
 }
 function subscribe(){
   if(ch) sb.removeChannel(ch);
@@ -369,7 +371,9 @@ async function render(){
     lobbyView.classList.add('hidden'); gameView.classList.add('hidden');
     document.body.classList.add('scroll');
     resultView.classList.remove('hidden');
-    await loadScores(); showResults();
+    const scoresOk = await loadScores();
+    if(scoresOk) showResults();
+    else $('sbPlayer').innerHTML = '<p style="text-align:center;color:var(--amber)">Could not load final scores. Pull to refresh or reopen the room.</p>';
     return;
   }
   resultView.classList.add('hidden');
