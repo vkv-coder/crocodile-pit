@@ -369,12 +369,20 @@ async function loadAll(){
     sb.from('cp_rounds').select('*').eq('room_id',room.id).order('round_no'),
     sb.from('cp_sequences').select('*').order('created_at')
   ]);
+  if(rm.error||t.error||p.error||rd.error||sq.error){
+    console.error('loadAll failed, keeping last known state', rm.error||t.error||p.error||rd.error||sq.error);
+    return;
+  }
   if(rm.data) room=rm.data;
   teams=t.data||[]; players=p.data||[]; rounds=rd.data||[]; sequences=sq.data||[];
   const [tp,rt]=await Promise.all([
     sb.from('cp_taps').select('round_no,team_id,player_id,number,is_foul,rule').eq('room_id',room.id),
     sb.from('cp_round_teams').select('*').eq('room_id',room.id)
   ]);
+  if(tp.error||rt.error){
+    console.error('loadAll (taps/results) failed, keeping last known state', tp.error||rt.error);
+    return;
+  }
   taps=tp.data||[]; results=rt.data||[];
 }
 
